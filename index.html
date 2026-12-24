@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>にゃーケード</title>
-<meta name="claude:search" content="不満顔の猫たちのゲームセンター。コイン落とし、UFOのクレーンゲーム、横スクロールのジャンプゲームを1か所で遊べて、コインは全部のゲームで共通。紫のじゅうたんに筐体が並ぶ、太い茶色の線のイラスト風。">
+<meta name="claude:search" content="不満顔の猫たちのゲームセンター。コイン落とし、UFOのクレーンゲーム、横スクロールのジャンプゲーム、タワーくずしを1か所で遊べて、コインは全部のゲームで共通。紫のじゅうたんに筐体が並ぶ、太い茶色の線のイラスト風。">
 <meta name="description" content="不満顔の猫たちのゲームセンター。コインを増やして、猫をさらおう。">
 <meta property="og:title" content="にゃーケード">
 <meta property="og:description" content="不満顔の猫たちのゲームセンター。コインを増やして、猫をさらおう。">
@@ -62,7 +62,7 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 <a class="m w" href="#coin" style="--c:#e8543c"><h2>にゃんコイン</h2><img class="s" src="t-coin.webp" alt="コインと猫がぎっしりのコイン落とし"><p><span>かせぐ</span><b>1枚ずつ</b></p></a>
 <a class="m" href="#crane" style="--c:#2f9aa8"><h2 class="long">キャット<br>ミューティレーション</h2><img class="s" src="t-crane.webp" alt="UFOが猫をつかむクレーンゲーム"><p><span>さらう</span><b>1回 3枚</b></p></a>
 <a class="m" href="#run" style="--c:#fc8d38"><h2>にゃにゃ走々</h2><img class="s" src="t-run.webp" alt="猫が走ってきゅうりをよけるゲーム"><p><span>はしる</span><b>1回 2枚</b></p></a>
-<div class="m soon" style="--c:#6a5f86"><h2>にゃにゃっと</h2><div class="s">準備中</div><p><span>くずす</span></p></div>
+<a class="m" href="#nyatto" style="--c:#5fa04e"><h2>にゃにゃっと</h2><img class="s" src="t-nyatto.webp" alt="猫を飛ばしてきゅうりとダンボールのタワーをくずすゲーム"><p><span>くずす</span><b>1回 2枚</b></p></a>
 <div class="m soon" style="--c:#6a5f86"><h2>競にゃん</h2><div class="s">準備中</div><p><span>狂喜乱舞</span></p></div>
 </div>
 <footer>コインはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。</footer>
@@ -71,7 +71,7 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 <script src="wallet.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),GAMES={coin:['coin.html','にゃんコイン'],crane:['crane.html','クレーン'],run:['run.html','にゃにゃ走々']};
+const $=i=>document.getElementById(i),GAMES={coin:['coin.html','にゃんコイン'],crane:['crane.html','クレーン'],run:['run.html','にゃにゃ走々'],nyatto:['nyatto.html','にゃにゃっと']};
 $('hello').innerHTML=[4,1,12,17].map(i=>`<i style="background-position:-${i*74}px 0;background-size:${74*NYA_CATS.length}px 74px"></i>`).join('');
 // ゲームは iframe で開く。スマホの「戻る」でも入り口にもどれるように、#の名前で切りかえる
 function route(){const k=location.hash.slice(1),g=GAMES[k];$('play').innerHTML='';$('play').hidden=!g;$('lobby').hidden=!!g;$('back').hidden=!g;$('bar').className=g?'':'home';$('where').textContent=g?g[1]:'所持にゃんコイン';
