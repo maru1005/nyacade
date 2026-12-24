@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>にゃんコイン</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#402413;--cream:#faece0;--sun:#ffd45e}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#2b2150;display:grid;place-items:center;overflow:hidden;font:700 14px/1.4 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:relative;width:min(100vw,60vh);width:min(100vw,60dvh);aspect-ratio:360/600}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#snd{position:absolute;right:3.5%;top:2%;font:inherit;min-height:44px;padding:0 10px;border:4px solid var(--ink);border-radius:14px;background:var(--cream);color:var(--ink);cursor:pointer}
+#snd[aria-pressed=true]{background:var(--sun)}
+button:focus-visible{outline:4px solid #fff}
+</style></head><body>
+<main><canvas id="c" role="img" aria-label="メダル落とし。押したところにメダルが落ちる"></canvas><button id="snd" aria-pressed="false">音 OFF</button></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="wallet.js"></script>
+<script type="module">
+{
+const $=i=>document.getElementById(i),INK='#402413',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const {Engine,Bodies,Body,Composite}=Matter,W=360,H=600,EDGE=400,TOP=112,SQ=.8,CR=15,KR=23;
+const Y=y=>TOP+y*SQ; // 台を斜め上から見た高さ
+const cats=new Image();cats.src='cats.webp';await cats.decode();
+const PAY=[0,5,10,16,28,65],EVERY=21; // 猫が落ちたときの枚数（★ごと）と、何枚入れるごとに猫が来るか
+// ==== 音 ====
+let on=false;try{on=localStorage.getItem('nyan-coin-snd')==='1'}catch{}
+let AC=null,OUT;const audio=()=>{if(!on)return null;if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return null;AC=new C();OUT=AC.createGain();OUT.gain.value=.5;const c=AC.createDynamicsCompressor();OUT.connect(c);c.connect(AC.destination)}if(AC.state!=='running')AC.resume();return AC};
+const env=(v,t,l,a=.005)=>{const e=AC.createGain();e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(v,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+l);e.connect(OUT);return e};
+function tone(f,to,l,v=.2,at=0,type='triangle'){if(!audio())return;const t=AC.currentTime+at,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+l);o.connect(env(v,t,l));o.start(t);o.stop(t+l+.02)}
+function meow(p=1,at=0,l=.34){if(!audio())return;const t=AC.currentTime+at,o=AC.createOscillator(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(480*p,t);o.frequency.exponentialRampToValueAtTime(760*p,t+l*.3);o.frequency.exponentialRampToValueAtTime(420*p,t+l);f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2100,t+l*.35);f.frequency.exponentialRampToValueAtTime(800,t+l);o.connect(f);f.connect(env(.9,t,l,.04));o.start(t);o.stop(t+l+.02)}
+const ui=()=>{$('snd').textContent=on?'音 ON':'音 OFF';$('snd').setAttribute('aria-pressed',on)};ui();
+$('snd').onclick=()=>{on=!on;try{localStorage.setItem('nyan-coin-snd',on?'1':'0')}catch{}ui();on?meow():AC?.suspend()};
+// ==== 台 ==== 上から見た平らな面で計算する。奥が y=0、手前のふちが y=EDGE
+const eng=Engine.create();eng.gravity.y=0;eng.positionIterations=10;
+const wall=(x,y,w,h)=>Bodies.rectangle(x,y,w,h,{isStatic:true,friction:.1});
+const push=Bodies.rectangle(W/2,0,W+40,240,{isStatic:true,friction:.2});
+Composite.add(eng.world,[wall(-20,145,40,330),wall(W+20,145,40,330),push]);
+let items=[],drops=[],falls=[],pops=[],n=0,T=0,ux=W/2,tx=W/2,cool=0,won=0,wonT=0,msg='',msgT=0,edge=70;
+const say=(t,s=1.8)=>{msg=t;msgT=s};
+function put(x,y,k=-1){const b=Bodies.circle(x,y,k<0?CR:KR,{friction:.12,frictionAir:.3,restitution:0,density:k<0?.001:.0009});items.push({b,k,r:Math.random()*6});Composite.add(eng.world,b);return b}
+const pickCat=()=>{const w=NYA_CATS.map(c=>[0,1,.55,.35,.22,.12][c.r]);let z=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++)if((z-=w[i])<=0)return i;return 0};
+const phase=()=>98+36*Math.sin(T*2.1); // 押し板の先の位置
+function step(dt){T+=dt;cool-=dt;const e=phase();Body.setVelocity(push,{x:0,y:e-edge});Body.setPosition(push,{x:W/2,y:e-120});edge=e;
+ ux+=(tx-ux)*Math.min(1,dt*14);
+ for(let i=drops.length;i--;){const d=drops[i];if(!d.on){d.t+=dt/.26;if(d.t>=1){d.on=1;d.off=Math.min(-20,96-edge);if(d.k>=0)meow(.8+Math.random()*.4)}}
+  // 押し板の上に当たったら、止まらずに手前へすべって台に落ちる
+  if(d.on){d.s=(d.s||0)+dt/.16;if(d.s>=1){put(d.x,edge+(d.k<0?CR:KR)+1,d.k);drops.splice(i,1);tone(1500,1100,.05,.08)}}}
+ Engine.update(eng,1000/60);
+ for(let i=items.length;i--;){const o=items[i],p=o.b.position;if(p.y>EDGE||p.x<-3||p.x>W+3){Composite.remove(eng.world,o.b);items.splice(i,1);const good=p.y>EDGE;falls.push({x:p.x,y:Y(p.y),vy:20,k:o.k,good,r:o.r,z:0});if(good)win(o)}}
+ for(const f of falls){f.vy+=900*dt;f.y+=f.vy*dt;f.r+=dt*9}falls=falls.filter(f=>f.y<(f.good?548:640));for(const p of pops){p.t+=dt}pops=pops.filter(p=>p.t<1.3);
+ if(wonT>0&&(wonT-=dt)<=0)won=0;msgT-=dt}
+function win(o){const v=o.k<0?1:PAY[NYA_CATS[o.k].r];Nya.add(v);won+=v;wonT=2.2;if(o.k<0){tone(1320,1320,.09,.13);tone(1760,1760,.16,.13,.05)}else{pops.push({x:o.b.position.x,t:0,s:`${NYA_CATS[o.k].n} ＋${v}`});[3,7,10,15].forEach((q,i)=>tone(440*2**(q/12),440*2**(q/12),.18,.2,i*.09));meow(1.1,.1)}}
+function insert(x){tx=Math.max(24,Math.min(W-24,x));if(cool>0)return;if(!Nya.spend(1)){say(parent!==self?'メダルがない！ 上のボタンで猫にもらってね':'メダルがない！');cool=.5;return}
+ cool=.2;n++;ux=tx;drops.push({x:tx+(Math.random()-.5)*8,t:0,k:-1});tone(900,1500,.07,.12);
+ if(n%EVERY===0){const k=pickCat();drops.push({x:50+Math.random()*(W-100),t:-.6,k});say(NYA_CATS[k].n+'が来た！')}}
+// ==== 台の上を覚えておく ====
+function keep(){try{localStorage.setItem('nyan-coin',JSON.stringify({n,i:[...items.map(o=>[Math.round(o.b.position.x),Math.round(o.b.position.y),o.k]),...drops.map(d=>[Math.round(d.x),90,d.k])]}))}catch{}}
+let old=null;try{old=JSON.parse(localStorage.getItem('nyan-coin')||'null')}catch{}
+if(old?.i?.length){n=old.n|0;old.i.forEach(([x,y,k])=>put(x,y,k))}
+else{for(let r=0;r<9;r++)for(let q=0;q<11;q++)if(Math.random()<.9)put(22+q*31.6+(r%2?14:0)+Math.random()*4-4,150+r*27.5+Math.random()*3);put(110,250,0);put(250,300,1)}
+if(old)for(let i=0;i<20;i++)Engine.update(eng,1000/60);
+else for(let i=0;i<1300;i++){ // はじめて開いたときは、ふちまで詰まるように先に動かしておく
+ T+=1/60;const e=phase();Body.setVelocity(push,{x:0,y:e-edge});Body.setPosition(push,{x:W/2,y:e-120});edge=e;if(i%18===0&&e<100)put(30+Math.random()*(W-60),e+CR+1);Engine.update(eng,1000/60);
+ for(let j=items.length;j--;){const p=items[j].b.position;if(p.y>EDGE||p.x<-3||p.x>W+3){Composite.remove(eng.world,items[j].b);items.splice(j,1)}}}
+for(let i=items.length;i--;){const p=items[i].b.position;if(p.y>EDGE||p.x<0||p.x>W){Composite.remove(eng.world,items[i].b);items.splice(i,1)}}
+setInterval(keep,2500);addEventListener('pagehide',keep);
+// ==== 描く ====
+const cv=$('c'),g=cv.getContext('2d');
+const el=(c,x,y,a,b)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const medal=(()=>{const c=document.createElement('canvas');c.width=160;c.height=140;const q=c.getContext('2d');q.scale(4,4);const E=(f,y,a,b)=>{q.fillStyle=f;q.beginPath();q.ellipse(20,y,a,b,0,0,7);q.fill()};E(INK,19.5,16.6,13.6);q.fillStyle=INK;q.fillRect(3.4,15,33.2,5);E('#c8892a',18.7,14.8,11.9);q.fillStyle='#c8892a';q.fillRect(5.2,15,29.6,4);E(INK,15,16.6,13.6);E('#ffcf3f',15,14.8,11.9);E('#f0b02c',15,11.4,8.9);E('#ffdf75',15.6,10.4,8);
+ q.fillStyle='#d8921f';for(const[x,y,a,b]of[[20,18,4.4,3.1],[14.4,14,1.9,1.7],[18,11.6,1.9,1.8],[22.2,11.6,1.9,1.8],[25.7,14,1.9,1.7]]){q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()}return c})();
+const coin=(x,y,sc=1)=>g.drawImage(medal,x-20*sc,y-15*sc-4,40*sc,35*sc);
+const cat=(k,x,y,s=62)=>g.drawImage(cats,k*200,0,200,200,x-s/2,y-s+6,s,s);
+const text=(t,x,y,z,c='#fff',a='center')=>{g.font=`400 ${z}px "Mochiy Pop One",sans-serif`;g.textAlign=a;g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=z*.28;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
+const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.strokeStyle=INK;g.lineWidth=4;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();g.stroke()};
+function ufo(x,y){g.save();g.translate(x,y);g.strokeStyle=INK;g.lineWidth=4;g.fillStyle='#8fd6e6';g.beginPath();g.ellipse(0,-6,17,17,0,Math.PI,0);g.closePath();g.fill();g.stroke();g.fillStyle='#e8543c';g.beginPath();g.ellipse(0,0,32,10,0,0,7);g.fill();g.stroke();const q=Math.floor(T*6);for(let i=0;i<5;i++)el((q+i)%5<2?'#fff3b0':'#ffb52e',(i-2)*11,2-Math.abs(i-2),3,2.5);g.restore()}
+function draw(){const d=Math.min(devicePixelRatio||1,3),w=Math.round(cv.clientWidth*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}const z=cv.width/W;g.setTransform(z,0,0,z,0,0);
+ // 筐体と奥の壁
+ g.fillStyle='#e8543c';g.fillRect(0,0,W,H);g.fillStyle='#5b3f9e';g.fillRect(8,8,W-16,TOP+40);for(let i=0;i<9;i++)for(let j=0;j<4;j++)el((i+j)%2?'#6d4fb5':'#523890',28+i*38,20+j*36,13,13);
+ text('にゃんコイン',14,42,27,'#ffd45e','left');
+ // 台
+ g.save();g.beginPath();g.rect(8,TOP-20,W-16,H);g.clip();
+ g.fillStyle='#2f9aa8';g.fillRect(0,TOP,W,EDGE*SQ);g.fillStyle='#3aabb8';for(let i=0;i<6;i++)g.fillRect(i*64+2,TOP,32,EDGE*SQ);
+ // 左右の穴（ここに落ちるともどらない）
+ for(const x of[0,W]){g.fillStyle='#241a45';g.beginPath();g.moveTo(x,Y(312));g.quadraticCurveTo(x?x-20:20,Y(328),x?x-17:17,Y(EDGE));g.lineTo(x,Y(EDGE));g.fill()}
+ // 押し板
+ const py=Y(edge);
+ const L=items.map(o=>({y:o.b.position.y,o})).sort((a,b)=>a.y-b.y);
+ g.fillStyle='rgba(20,30,60,.28)';g.fillRect(0,py,W,9);
+ for(const{o}of L)if(o.k<0){const p=o.b.position;coin(p.x,Y(p.y))}
+ box(-10,TOP-24,W+20,py-TOP+10,0,'#ffd45e');g.fillStyle='#ffe79a';g.fillRect(0,TOP-22,W,py-TOP-6);g.fillStyle='#fc8d38';g.fillRect(0,py-13,W,13);g.fillStyle=INK;g.fillRect(0,py-15,W,3);g.fillRect(0,py-1,W,3);for(let i=0;i<12;i++)el('#ffd45e',i*32+4,py-7,3.4,3);
+ for(const q of drops)if(q.on){const u=q.s||0,yy=Y(edge)-26+u*u*(26+CR*SQ);q.k<0?coin(q.x,yy):cat(q.k,q.x,yy+4)}
+ for(const{o}of L)if(o.k>=0){const p=o.b.position,b=calm?0:Math.abs(Math.sin(T*3+o.r))*2;el('rgba(20,30,60,.3)',p.x,Y(p.y)+2,24,9);cat(o.k,p.x,Y(p.y)+4-b)}
+ g.restore();
+ // 手前のふちと受け皿
+ box(4,Y(EDGE)+4,W-8,16,6,'#faece0');g.fillStyle='#241a45';g.fillRect(12,Y(EDGE)+22,W-24,94);g.strokeStyle=INK;g.lineWidth=4;g.strokeRect(12,Y(EDGE)+22,W-24,94);
+ for(const f of falls){g.save();if(f.k<0)coin(f.x,f.y,.95);else{g.translate(f.x,f.y-20);g.rotate(Math.sin(f.r)*.4);cat(f.k,0,28)}g.restore()}
+ if(won)text(`＋${won}`,W/2,Y(EDGE)+82,38,'#ffd45e');else{g.fillStyle='#c9bdf0';g.font='700 15px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.fillText('押したところにメダルが落ちるよ',W/2,Y(EDGE)+64);g.fillText(`あと${EVERY-n%EVERY}枚で猫が来る`,W/2,Y(EDGE)+88)}
+ box(4,H-40,W-8,36,10,'#c23f2c');for(let i=0;i<9;i++)el((Math.floor(T*4)+i)%3?'#ffb52e':'#fff3b0',28+i*38,H-22,6,6);
+ g.strokeStyle=INK;g.lineWidth=5;g.strokeRect(6,6,W-12,Y(EDGE)+112);
+ // UFOと落ちていくメダル
+ for(const q of drops)if(!q.on&&q.t>0){const y0=84,y1=Y(edge)-26,yy=y0+(y1-y0)*q.t*q.t;q.k<0?coin(q.x,yy):cat(q.k,q.x,yy+4)}
+ ufo(ux,78+(calm?0:Math.sin(T*3)*2));
+ for(const p of pops)text(p.s,Math.max(95,Math.min(W-95,p.x)),Y(EDGE)-30-p.t*34,21);
+ if(msgT>0){g.globalAlpha=Math.min(1,msgT*3);const t=msg;g.font='400 19px "Mochiy Pop One",sans-serif';const s=Math.min(19,19*(W-50)/g.measureText(t).width);text(t,W/2,250,s);g.globalAlpha=1}}
+const px=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W};
+let held=false;cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);held=true;audio();insert(px(e))});cv.addEventListener('pointermove',e=>{if(held||e.pointerType==='mouse')tx=Math.max(24,Math.min(W-24,px(e)))});for(const x of['pointerup','pointercancel'])cv.addEventListener(x,()=>held=false);cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tx=Math.max(24,tx-18);else if(e.key==='ArrowRight')tx=Math.min(W-24,tx+18);else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();insert(tx)}});
+let last=performance.now(),acc=0;function loop(t){acc+=Math.min(.06,(t-last)/1000);last=t;while(acc>=1/60){step(1/60);acc-=1/60}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+/*TEST*/
+}
+</script></body></html>
