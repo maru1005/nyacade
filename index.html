@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>にゃーケード</title>
-<meta name="claude:search" content="不満顔の猫たちのゲームセンター。メダル落とし、UFOのクレーンゲーム、横スクロールのジャンプゲームを1か所で遊べて、メダルは全部のゲームで共通。紫のじゅうたんに筐体が並ぶ、太い茶色の線のイラスト風。">
-<meta name="description" content="不満顔の猫たちのゲームセンター。メダルを増やして、猫をさらおう。">
+<meta name="claude:search" content="不満顔の猫たちのゲームセンター。コイン落とし、UFOのクレーンゲーム、横スクロールのジャンプゲームを1か所で遊べて、コインは全部のゲームで共通。紫のじゅうたんに筐体が並ぶ、太い茶色の線のイラスト風。">
+<meta name="description" content="不満顔の猫たちのゲームセンター。コインを増やして、猫をさらおう。">
 <meta property="og:title" content="にゃーケード">
-<meta property="og:description" content="不満顔の猫たちのゲームセンター。メダルを増やして、猫をさらおう。">
+<meta property="og:description" content="不満顔の猫たちのゲームセンター。コインを増やして、猫をさらおう。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://maru1005.github.io/nyacade/">
 <meta property="og:image" content="https://maru1005.github.io/nyacade/og.png">
@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #play iframe{width:100%;height:100%;border:0;display:block}
 [hidden]{display:none!important}
 </style></head><body>
-<div id="bar"><button id="back" hidden>← もどる</button><span id="where">所持にゃんコイン</span><span id="medal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffcf3f" stroke="#c8892a" stroke-width="3"/><g fill="#d8921f"><ellipse cx="15" cy="18" rx="4.6" ry="3.8"/><circle cx="9.3" cy="13.4" r="2"/><circle cx="13" cy="10.4" r="2"/><circle cx="17" cy="10.4" r="2"/><circle cx="20.7" cy="13.4" r="2"/></g></svg><b id="num" aria-label="メダルの枚数">30</b></span><button id="get" hidden>猫にもらう</button></div>
+<div id="bar"><button id="back" hidden>← もどる</button><span id="where">所持にゃんコイン</span><span id="medal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffcf3f" stroke="#c8892a" stroke-width="3"/><g fill="#d8921f"><ellipse cx="15" cy="18" rx="4.6" ry="3.8"/><circle cx="9.3" cy="13.4" r="2"/><circle cx="13" cy="10.4" r="2"/><circle cx="17" cy="10.4" r="2"/><circle cx="20.7" cy="13.4" r="2"/></g></svg><b id="num" aria-label="コインの枚数">30</b></span><button id="get" hidden>猫にもらう</button></div>
 <style>
 main{max-width:640px;margin:auto;padding:70px 14px 0}
 h1{margin:6px 0 2px;text-align:center;font:400 clamp(44px,14.5vw,84px)/1.05 var(--pop);color:var(--sun);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}
@@ -57,15 +57,15 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 <main id="lobby">
 <h1>にゃーケード</h1>
 <div id="hello" aria-hidden="true"></div>
-<p id="say" aria-live="polite">メダルを増やして、猫をさらおう</p>
+<p id="say" aria-live="polite">コインを増やして、猫をさらおう</p>
 <div id="floor">
-<a class="m w" href="#coin" style="--c:#e8543c"><h2>にゃんコイン</h2><img class="s" src="t-coin.webp" alt="メダルと猫がぎっしりのメダル落とし"><p><span>かせぐ</span><b>1枚ずつ</b></p></a>
+<a class="m w" href="#coin" style="--c:#e8543c"><h2>にゃんコイン</h2><img class="s" src="t-coin.webp" alt="コインと猫がぎっしりのコイン落とし"><p><span>かせぐ</span><b>1枚ずつ</b></p></a>
 <a class="m" href="#crane" style="--c:#2f9aa8"><h2 class="long">キャット<br>ミューティレーション</h2><img class="s" src="t-crane.webp" alt="UFOが猫をつかむクレーンゲーム"><p><span>さらう</span><b>1回 3枚</b></p></a>
 <a class="m" href="#run" style="--c:#fc8d38"><h2>にゃにゃ走々</h2><img class="s" src="t-run.webp" alt="猫が走ってきゅうりをよけるゲーム"><p><span>はしる</span><b>1回 2枚</b></p></a>
 <div class="m soon" style="--c:#6a5f86"><h2>にゃにゃっと</h2><div class="s">準備中</div><p><span>くずす</span></p></div>
 <div class="m soon" style="--c:#6a5f86"><h2>にゃん競</h2><div class="s">準備中</div><p><span>狂喜乱舞</span></p></div>
 </div>
-<footer>メダルはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。</footer>
+<footer>コインはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。</footer>
 </main>
 <div id="play" hidden></div>
 <script src="wallet.js"></script>
@@ -79,7 +79,7 @@ function route(){const k=location.hash.slice(1),g=GAMES[k];$('play').innerHTML='
 addEventListener('hashchange',route);$('back').onclick=()=>{location.hash='';route()};
 Nya.on((m,n)=>{$('num').textContent=m;$('get').hidden=m>=3;$('where').hidden=m<3&&innerWidth<430;if(n>0){$('medal').classList.remove('up');void $('medal').offsetWidth;$('medal').classList.add('up')}});
 $('get').onclick=()=>{const n=Nya.rescue();if(n)$('say').textContent=`猫が不満そうに${n}枚くれた`};
-const d=Nya.daily();if(d)$('say').textContent=`きょうのメダル ${d}枚をもらった`;
+const d=Nya.daily();if(d)$('say').textContent=`きょうのコイン ${d}枚をもらった`;
 route();
 }
 </script>

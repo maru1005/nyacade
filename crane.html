@@ -12,6 +12,8 @@ main{max-width:460px;margin:auto;padding:10px 10px 40px}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#home{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;margin:0 0 10px;background:var(--ink);color:#fff;border-radius:14px;font-weight:700;text-decoration:none}
+#home:active{opacity:.75}
 .box{background:var(--red);border:5px solid var(--ink);border-radius:28px 28px 20px 20px;padding:8px 10px 14px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 6px;color:#fff}
 h1{flex:1 0 100%;text-align:center;padding-top:4px;font:400 clamp(18px,5.9vw,27px)/1.2 "Mochiy Pop One",sans-serif;margin:0;white-space:nowrap}
@@ -32,7 +34,7 @@ canvas{display:block;width:100%}
 <section class="box" aria-label="クレーンゲーム">
 <div class="top"><h1>キャットミューティレーション</h1><p id="score">0匹 / 0回</p><button id="snd" aria-pressed="false">音 OFF</button></div>
 <div class="win"><canvas id="c" role="img" aria-label="猫がたくさん入ったクレーンゲームのケース"></canvas><p id="msg" aria-live="polite"></p></div>
-<div class="pad"><button id="L" aria-label="左へ動かす">←</button><button id="R" aria-label="右へ動かす">→</button><button id="grab">つかむ<small>メダル3枚</small></button></div>
+<div class="pad"><button id="L" aria-label="左へ動かす">←</button><button id="R" aria-label="右へ動かす">→</button><button id="grab">つかむ<small>コイン3枚</small></button></div>
 </section>
 <style>
 .arm{display:flex;align-items:center;gap:6px;margin:16px 0 0;padding:0;border:0}
@@ -188,7 +190,7 @@ Matter.Events.on(eng,'collisionStart',e=>{const now=performance.now();if(now-las
 const say=(t,n=90)=>{$('msg').textContent=t;msgT=n};
 function lock(v){$('grab').disabled=$('L').disabled=$('R').disabled=v}
 const COST=3,DUP=[0,1,3,6,10,25]; // 1回の枚数と、かぶったときに★の数でもどる枚数
-function grab(){if(st!=='move')return;if(!Nya.spend(COST)){say('メダルが足りない');return}dirs.L=dirs.R=0;tone(660,880,.12,.18);save.plays++;ui();store();lock(true);
+function grab(){if(st!=='move')return;if(!Nya.spend(COST)){say('コインが足りない');return}dirs.L=dirs.R=0;tone(660,880,.12,.18);save.plays++;ui();store();lock(true);
  const hit=cats.flatMap(c=>parts(c).map(b=>({c,b}))).filter(o=>Math.abs(o.b.position.x-claw.x)<38).sort((a,b)=>a.b.bounds.min.y-b.b.bounds.min.y)[0],near=hit?.c;
  if(near?.seg)near.b=near.seg.reduce((a,b)=>Math.abs(b.position.x-claw.x)<Math.abs(a.position.x-claw.x)?b:a);
  target=near?near.b.bounds.min.y-10:FL-52;target=Math.max(TOP+10,target);claw.near=near;st='down'}
@@ -284,7 +286,7 @@ function draw(){
    else catAt(prize.k,2,W/2+Math.sin(prize.hide*1.9)*u*u*7,195,rot+Math.sin(prize.hide*1.3)*u*.07,m*p*(1+u*.06));tx('なにかな…？',50,28)}
   else{const t=prize.T-prize.t,p=Math.min(1,t/12);g.save();g.translate(W/2,190);g.rotate(t/160);g.fillStyle='#ffd45e';for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(-22,-150*p);g.lineTo(22,-150*p);g.fill()}g.restore();
    if(c.rug)unroll(t);else catAt(prize.k,0,W/2,195,rot+Math.sin(t/12)*.06,m*(prize.rare?1+.25*(1-p):p));
-   const big=c.tilt||c.rug;tx(c.rug?'SSR！！':prize.rare?'レア猫！':'キャットられた！',big?52:70,34);tx(c.n,big?338:325,28);const sub=(prize.rare?'★'.repeat(c.r)+' ':'')+(prize.first?'はじめての柄':prize.dup?`かぶり メダル＋${prize.dup}`:'');if(sub)tx(sub,big?368:357,18);
+   const big=c.tilt||c.rug;tx(c.rug?'SSR！！':prize.rare?'レア猫！':'キャットられた！',big?52:70,34);tx(c.n,big?338:325,28);const sub=(prize.rare?'★'.repeat(c.r)+' ':'')+(prize.first?'はじめての柄':prize.dup?`かぶり コイン＋${prize.dup}`:'');if(sub)tx(sub,big?368:357,18);
    if(prize.rare&&t<14){g.fillStyle=`rgba(255,255,255,${1-t/14})`;g.fillRect(0,0,W,H)}}}
  for(const p of conf){g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*1.6)}
 }

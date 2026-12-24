@@ -13,7 +13,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #snd[aria-pressed=true]{background:var(--sun)}
 button:focus-visible{outline:4px solid #fff}
 </style></head><body>
-<main><canvas id="c" role="img" aria-label="メダル落とし。押したところにメダルが落ちる"></canvas><button id="snd" aria-pressed="false">音 OFF</button></main>
+<main><canvas id="c" role="img" aria-label="コイン落とし。押したところにコインが落ちる"></canvas><button id="snd" aria-pressed="false">音 OFF</button></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 <script src="wallet.js"></script>
 <script type="module">
@@ -51,7 +51,7 @@ function step(dt){T+=dt;cool-=dt;const e=phase();Body.setVelocity(push,{x:0,y:e-
  for(const f of falls){f.vy+=900*dt;f.y+=f.vy*dt;f.r+=dt*9}falls=falls.filter(f=>f.y<(f.good?548:640));for(const p of pops){p.t+=dt}pops=pops.filter(p=>p.t<1.3);
  if(wonT>0&&(wonT-=dt)<=0)won=0;msgT-=dt}
 function win(o){const v=o.k<0?1:PAY[NYA_CATS[o.k].r];Nya.add(v);won+=v;wonT=2.2;if(o.k<0){tone(1320,1320,.09,.13);tone(1760,1760,.16,.13,.05)}else{pops.push({x:o.b.position.x,t:0,s:`${NYA_CATS[o.k].n} ＋${v}`});[3,7,10,15].forEach((q,i)=>tone(440*2**(q/12),440*2**(q/12),.18,.2,i*.09));meow(1.1,.1)}}
-function insert(x){tx=Math.max(24,Math.min(W-24,x));if(cool>0)return;if(!Nya.spend(1)){say(parent!==self?'メダルがない！ 上のボタンで猫にもらってね':'メダルがない！');cool=.5;return}
+function insert(x){tx=Math.max(24,Math.min(W-24,x));if(cool>0)return;if(!Nya.spend(1)){say(parent!==self?'コインがない！ 上のボタンで猫にもらってね':'コインがない！');cool=.5;return}
  cool=.2;n++;ux=tx;drops.push({x:tx+(Math.random()-.5)*8,t:0,k:-1});tone(900,1500,.07,.12);
  if(n%EVERY===0){const k=pickCat();drops.push({x:50+Math.random()*(W-100),t:-.6,k});say(NYA_CATS[k].n+'が来た！')}}
 // ==== 台の上を覚えておく ====
@@ -96,10 +96,10 @@ function draw(){const d=Math.min(devicePixelRatio||1,3),w=Math.round(cv.clientWi
  // 手前のふちと受け皿
  box(4,Y(EDGE)+4,W-8,16,6,'#faece0');g.fillStyle='#241a45';g.fillRect(12,Y(EDGE)+22,W-24,94);g.strokeStyle=INK;g.lineWidth=4;g.strokeRect(12,Y(EDGE)+22,W-24,94);
  for(const f of falls){g.save();if(f.k<0)coin(f.x,f.y,.95);else{g.translate(f.x,f.y-20);g.rotate(Math.sin(f.r)*.4);cat(f.k,0,28)}g.restore()}
- if(won)text(`＋${won}`,W/2,Y(EDGE)+82,38,'#ffd45e');else{g.fillStyle='#c9bdf0';g.font='700 15px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.fillText('押したところにメダルが落ちるよ',W/2,Y(EDGE)+64);g.fillText(`あと${EVERY-n%EVERY}枚で猫が来る`,W/2,Y(EDGE)+88)}
+ if(won)text(`＋${won}`,W/2,Y(EDGE)+82,38,'#ffd45e');else{g.fillStyle='#c9bdf0';g.font='700 15px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.fillText('押したところにコインが落ちるよ',W/2,Y(EDGE)+64);g.fillText(`あと${EVERY-n%EVERY}枚で猫が来る`,W/2,Y(EDGE)+88)}
  box(4,H-40,W-8,36,10,'#c23f2c');for(let i=0;i<9;i++)el((Math.floor(T*4)+i)%3?'#ffb52e':'#fff3b0',28+i*38,H-22,6,6);
  g.strokeStyle=INK;g.lineWidth=5;g.strokeRect(6,6,W-12,Y(EDGE)+112);
- // UFOと落ちていくメダル
+ // UFOと落ちていくコイン
  for(const q of drops)if(!q.on&&q.t>0){const y0=84,y1=Y(edge)-26,yy=y0+(y1-y0)*q.t*q.t;q.k<0?coin(q.x,yy):cat(q.k,q.x,yy+4)}
  ufo(ux,78+(calm?0:Math.sin(T*3)*2));
  for(const p of pops)text(p.s,Math.max(95,Math.min(W-95,p.x)),Y(EDGE)-30-p.t*34,21);

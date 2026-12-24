@@ -37,7 +37,7 @@ h1,.big{font:400 clamp(38px,12vw,60px)/1.1 var(--pop);color:#fff;-webkit-text-st
 <main>
 <canvas id="c" role="img" aria-label="猫が走るゲーム画面。押すとジャンプ"></canvas>
 <div class="hud"><p id="m" hidden>0m</p><span></span><button id="snd" aria-pressed="false">音 OFF</button></div>
-<section class="sheet" id="menu"><h1>にゃにゃ走々</h1><p id="tip">押すとジャンプ。空中でもう1回とべる<br>1回 メダル2枚。新記録でメダルがもらえる</p><div id="pick"></div></section>
+<section class="sheet" id="menu"><h1>にゃにゃ走々</h1><p id="tip">押すとジャンプ。空中でもう1回とべる<br>1回 コイン2枚。新記録でコインがもらえる</p><div id="pick"></div></section>
 <section class="sheet" id="end" hidden aria-live="polite"><div class="big">キャットられた！</div><div class="big" id="res"></div><p id="note"></p><button class="go" id="again">もう1回（2枚）</button><button class="sub" id="back">猫をえらぶ</button></section>
 </main>
 <script src="wallet.js"></script>
@@ -103,7 +103,7 @@ const SEANEWS=['','','釣り針が降りてきた','フグが来た','せまく�
 let nb=0,lb=0,lv=1,ban=0,air=0,wob=0;
 // 1回2枚。新記録なら、のびた距離10mごとに1枚（最低3枚、難しいほど多い）
 const COST=2,RATE={mike:1,rug:1.5,sea:1.5,metal:2},prize=(i,gain)=>Math.min(60,Math.ceil(Math.max(3,gain/10)*RATE[i]));
-function pay(i){if(Nya.spend(COST))return start(i);const t='メダルが足りない。上のボタンで猫にもらってね';$('tip').textContent=t;$('note').textContent=t}
+function pay(i){if(Nya.spend(COST))return start(i);const t='コインが足りない。上のボタンで猫にもらってね';$('tip').textContent=t;$('note').textContent=t}
 function start(i){id=i;k=CATS[i];st='run';X=0;vy=0;if(k.sea){form=R()<.5?FORM.ika:FORM.tako;y=H*.42;boost=0;O=[];ink=[];oy=y;n=0;dead=null;dust=[];lv=1;ban=2;shake=0;seaGen();hud();meow(1.2);return}P=[{x:-300,w:300+k.v*2.6,y:base()}];y=base();ground=true;jumps=0;hold=false;buf=0;dead=null;dust=[];n=0;shake=0;nb=lb=0;lv=1;ban=0;air=0;wob=R()*7;gen();hud();meow(i==='metal'?.7:i==='rug'?1.3:1)}
 const hud=()=>{$('menu').hidden=$('end').hidden=true;$('m').hidden=false;$('m').textContent='0m'};
 // その猫のジャンプで必ず届く幅だけ穴をあける
@@ -159,7 +159,7 @@ function step(dt){t+=dt;ban-=dt;for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d
   if(d.t>2.15&&$('end').hidden)finish()}
  else ph+=dt*14}
 function finish(){const m=Math.floor(X/50),b=save.best[id]||0,rec=m>b;let got=0;if(rec){got=prize(id,m-b);Nya.add(got);save.best[id]=m;store()}
- $('res').textContent=m+'m';$('note').innerHTML=(k.sea?form.n+'<br>':'')+(rec?`新記録！ メダル＋${got}`:`いちばん遠く：${b}m`)+'<br>'+{fall:'穴に落ちた',wall:'壁にぶつかった',cuke:'きゅうりにびっくりした',bird:'カラスにぶつかった',nama:'ナマコにさわった',hook:'釣られた',fugu:'フグにぶつかった'}[dead.why];$('m').hidden=true;$('end').hidden=false;st='end';if(rec)[3,7,10,15].forEach((q,i)=>tone(440*2**(q/12),440*2**(q/12),.2,.2,i*.1));menu()}
+ $('res').textContent=m+'m';$('note').innerHTML=(k.sea?form.n+'<br>':'')+(rec?`新記録！ コイン＋${got}`:`いちばん遠く：${b}m`)+'<br>'+{fall:'穴に落ちた',wall:'壁にぶつかった',cuke:'きゅうりにびっくりした',bird:'カラスにぶつかった',nama:'ナマコにさわった',hook:'釣られた',fugu:'フグにぶつかった'}[dead.why];$('m').hidden=true;$('end').hidden=false;st='end';if(rec)[3,7,10,15].forEach((q,i)=>tone(440*2**(q/12),440*2**(q/12),.2,.2,i*.1));menu()}
 // ==== 描く ====
 function seaBack(){g.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<4;i++){const x=((i*150-X*.05)%(W+200)+W+200)%(W+200)-60;g.beginPath();g.moveTo(x,0);g.lineTo(x+46,0);g.lineTo(x-60,H);g.lineTo(x-170,H);g.fill()}
  const rock=(c,a,hy,sp,am)=>hills(c,a,hy,sp,am);rock('#2f86b0',210,H*.8,.12,H*.18);rock('#236c9c',160,H*.88,.25,H*.13);
