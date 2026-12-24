@@ -30,7 +30,7 @@ function stage(lv,seed){const q=lv>40?31+(lv-41)%10:lv,r=rnd((seed??SEED[q-1]??1
  const post=q>5&&r()<.62?46+Math.floor(r()*(50+k*12)):0,px=176+Math.floor(r()*14);
  return{t,B,base,cx,line,shots,post,px,heavy:(q<4||q===4||q===6?1:1.35)+k*.3}}
 function make(M,lv,seed){const d=stage(lv,seed),eng=M.Engine.create({enableSleeping:true,positionIterations:10,velocityIterations:8});eng.gravity.y=1;
- const st={isStatic:true,friction:.9},fix=[M.Bodies.rectangle(W/2,G+40,W+260,80,st)];if(d.base)fix.push(M.Bodies.rectangle(d.cx,G-d.base/2,92,d.base,st));
+ const st={isStatic:true,friction:.9},fix=[M.Bodies.rectangle(W/2,G+40,2400,80,st)];if(d.base)fix.push(M.Bodies.rectangle(d.cx,G-d.base/2,92,d.base,st));
  if(d.post)fix.push(M.Bodies.rectangle(d.px,G-d.post/2,18,d.post,st));
  const blocks=d.B.map(b=>{const o=M.Bodies.rectangle(b.x,b.y,b.w,b.h,{friction:.75,frictionStatic:1.1,restitution:.02,density:(b.t==='c'||b.t==='l'?.0009:.0011)*d.heavy,chamfer:b.t==='c'||b.t==='l'?{radius:4}:undefined});o.t=b.t;o.w=b.w;o.h=b.h;return o});
  M.Composite.add(eng.world,[...fix,...blocks]);const S={M,eng,blocks,d,lineY:G-d.line,cat:null,ties:[],f:0};
@@ -52,7 +52,7 @@ function tick(S){const{M,cat:c}=S;S.f++;if(c){c.t++;const g=S.eng.gravity,m=c.b.
   else if(c.k==='niji'&&c.t<112){const T=112,a=c.t/T*Math.PI*2,V=11.5,ux=Math.cos(c.ang),uy=Math.sin(c.ang),f=Math.cos(a/2)*V,s=-Math.sin(a/2)*V*.42;M.Body.setVelocity(c.b,{x:ux*f-uy*s*.6,y:uy*f+ux*s*(c.t<56?1:-1.5)});M.Body.setAngularVelocity(c.b,.32)}
   if(S.tie){S.tie=0;for(const t of S.ties)if(!t.on){t.on=1;M.Composite.add(S.eng.world,t)}}}
  M.Engine.update(S.eng,1000/60);
- for(let i=S.blocks.length;i--;){const o=S.blocks[i];if(o.position.x>W+60||o.position.x<-60||o.position.y>G+80){M.Composite.remove(S.eng.world,o);S.blocks.splice(i,1)}}}
+ for(let i=S.blocks.length;i--;){const o=S.blocks[i];if(o.position.x>W+800||o.position.x<-800||o.position.y>G+80){M.Composite.remove(S.eng.world,o);S.blocks.splice(i,1)}}}
 const endShot=S=>{if(!S.cat)return;S.ties.forEach(t=>S.M.Composite.remove(S.eng.world,t));S.M.Composite.remove(S.eng.world,[S.cat.b,...S.cat.ex]);S.blocks.forEach(o=>S.M.Sleeping.set(o,false));S.ties=[];S.cat=null};
 const over=S=>S.blocks.filter(o=>o.bounds.min.y<S.lineY-1).length; // 線より上に残っている数
 const calm=S=>S.blocks.every(o=>o.isSleeping||(o.speed<.18&&Math.abs(o.angularVelocity)<.01));

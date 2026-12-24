@@ -11,28 +11,37 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="にゃーケード">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#402413">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#402413;--cream:#faece0;--sun:#ffd45e;--red:#e8543c;--room:#3b2f63;--pop:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif}
+:root{color-scheme:light;--t:env(safe-area-inset-top,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--bar:54px;--ink:#402413;--cream:#faece0;--sun:#ffd45e;--red:#e8543c;--room:#3b2f63;--pop:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--room);color:var(--ink);font:700 16px/1.45 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (display-mode:standalone){#tip{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#bar{position:fixed;z-index:3;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--ink);color:#fff}
+#bar{position:fixed;z-index:3;left:0;right:0;top:0;height:calc(var(--bar) + var(--t));display:flex;align-items:center;gap:8px;padding:var(--t) calc(10px + var(--r)) 0 calc(10px + var(--l));background:var(--ink);color:#fff}
 #bar button{min-height:42px;padding:0 12px;border:0;border-radius:12px;background:var(--cream);color:var(--ink)}
 #bar #get{background:var(--sun)}
 #medal{margin-left:auto;display:flex;align-items:center;gap:6px;font:400 22px/1 var(--pop);font-variant-numeric:tabular-nums}
 #bar.home #where{margin-left:auto}#bar.home #medal{margin-left:4px}
 #medal.up{animation:b .3s}@keyframes b{50%{transform:scale(1.18)}}
-#play{position:fixed;inset:54px 0 0;z-index:2;background:var(--room)}
+#play{position:fixed;inset:calc(var(--bar) + var(--t)) 0 0;padding:0 var(--r) 0 var(--l);z-index:2;background:var(--ink)}
+#turn{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--room);color:#fff;font:400 24px/1.4 var(--pop);text-align:center}
+#turn i{width:90px;height:90px;background:url(cats.webp) -1080px 0/1620px 90px}
 #play iframe{width:100%;height:100%;border:0;display:block}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="bar"><button id="back" hidden>← もどる</button><span id="where">所持にゃんコイン</span><span id="medal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffcf3f" stroke="#c8892a" stroke-width="3"/><g fill="#d8921f"><ellipse cx="15" cy="18" rx="4.6" ry="3.8"/><circle cx="9.3" cy="13.4" r="2"/><circle cx="13" cy="10.4" r="2"/><circle cx="17" cy="10.4" r="2"/><circle cx="20.7" cy="13.4" r="2"/></g></svg><b id="num" aria-label="コインの枚数">30</b></span><button id="get" hidden>猫にもらう</button></div>
 <style>
-main{max-width:640px;margin:auto;padding:70px 14px 0}
+main{max-width:640px;margin:auto;padding:calc(var(--bar) + var(--t) + 16px) 14px 0}
 h1{margin:6px 0 2px;text-align:center;font:400 clamp(44px,14.5vw,84px)/1.05 var(--pop);color:var(--sun);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}
 #hello{display:flex;align-items:flex-end;justify-content:center;gap:0;margin:0 0 -10px}
 #hello i{width:74px;height:74px;background:url(cats.webp) 0 0/auto 100%}
@@ -50,9 +59,18 @@ a.m:active{transform:translateY(5px);box-shadow:0 2px 0 #241a45}
 .m p{margin:9px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;line-height:1.3}
 .m p b{background:var(--cream);border:3px solid var(--ink);border-radius:10px;padding:2px 9px}
 .m p span{color:#fff;font:400 clamp(17px,4.8vw,22px)/1.2 var(--pop)}
+@media (orientation:landscape) and (max-height:560px){
+:root{--bar:44px}#bar button{min-height:38px}
+main{max-width:none;padding-left:calc(14px + var(--l));padding-right:calc(14px + var(--r));padding-top:calc(var(--bar) + var(--t) + 6px)}
+h1{font-size:40px;-webkit-text-stroke-width:10px}#hello{display:none}#say{margin-bottom:8px;padding:2px 14px}
+#floor{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.m.w{grid-column:auto}.m.w .s{aspect-ratio:1/1}
+.m h2,.m.w h2,.m:not(.w) h2{display:grid;place-content:center;font-size:clamp(14px,2.3vw,20px);min-height:42px;margin:0 0 4px}.m:not(.w) h2.long{font-size:clamp(10.5px,1.62vw,15px);min-height:42px}
+.m p span{font-size:16px}.m p b{font-size:13px;padding:1px 6px}
+#play.tate #turn{display:flex}
+}
 .soon{background:#6a5f86;color:#fff}
 .soon .s{display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,#8c81a8 0 16px,#7d7299 16px 32px);color:#fff;padding:8px}
-footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff5;font-size:14px;background:radial-gradient(circle at 20px 20px,#54448a 7px,transparent 8px) 0 0/40px 40px}
+footer{margin:26px -14px 0;padding:22px 14px calc(34px + var(--b));text-align:center;color:#d9cff5;font-size:14px;background:radial-gradient(circle at 20px 20px,#54448a 7px,transparent 8px) 0 0/40px 40px}
 </style>
 <main id="lobby">
 <h1>にゃーケード</h1>
@@ -65,7 +83,7 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 <a class="m" href="#nyatto" style="--c:#5fa04e"><h2>にゃにゃっと</h2><img class="s" src="t-nyatto.webp" alt="猫を飛ばしてきゅうりとダンボールのタワーをくずすゲーム"><p><span>くずす</span><b>1回 2枚</b></p></a>
 <div class="m soon" style="--c:#6a5f86"><h2>競にゃん</h2><div class="s">準備中</div><p><span>狂喜乱舞</span></p></div>
 </div>
-<footer>コインはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。</footer>
+<footer>コインはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。<span id="tip"><br>ホーム画面に追加すると、全画面で遊べます。</span></footer>
 </main>
 <div id="play" hidden></div>
 <script src="wallet.js"></script>
@@ -74,8 +92,9 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 const $=i=>document.getElementById(i),GAMES={coin:['coin.html','にゃんコイン'],crane:['crane.html','クレーン'],run:['run.html','にゃにゃ走々'],nyatto:['nyatto.html','にゃにゃっと']};
 $('hello').innerHTML=[4,1,12,17].map(i=>`<i style="background-position:-${i*74}px 0;background-size:${74*NYA_CATS.length}px 74px"></i>`).join('');
 // ゲームは iframe で開く。スマホの「戻る」でも入り口にもどれるように、#の名前で切りかえる
+const WIDE=['nyatto']; // 横向きでも遊べるゲーム
 function route(){const k=location.hash.slice(1),g=GAMES[k];$('play').innerHTML='';$('play').hidden=!g;$('lobby').hidden=!!g;$('back').hidden=!g;$('bar').className=g?'':'home';$('where').textContent=g?g[1]:'所持にゃんコイン';
- if(g){const f=document.createElement('iframe');f.src=g[0];f.title=g[1];f.allow='autoplay; web-share; clipboard-write';$('play').append(f);f.onload=()=>f.contentWindow?.focus()}}
+ if(g){const f=document.createElement('iframe');f.src=g[0];f.title=g[1];f.allow='autoplay; web-share; clipboard-write';$('play').className=WIDE.includes(k)?'':'tate';$('play').append(f);$('play').insertAdjacentHTML('beforeend','<div id="turn"><i></i>このゲームは縦で遊んでね</div>');f.onload=()=>f.contentWindow?.focus()}}
 addEventListener('hashchange',route);$('back').onclick=()=>{location.hash='';route()};
 Nya.on((m,n)=>{$('num').textContent=m;$('get').hidden=m>=3;$('where').hidden=m<3&&innerWidth<430;if(n>0){$('medal').classList.remove('up');void $('medal').offsetWidth;$('medal').classList.add('up')}});
 $('get').onclick=()=>{const n=Nya.rescue();if(n)$('say').textContent=`猫が不満そうに${n}枚くれた`};
