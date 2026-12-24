@@ -24,12 +24,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar button{min-height:42px;padding:0 12px;border:0;border-radius:12px;background:var(--cream);color:var(--ink)}
 #bar #get{background:var(--sun)}
 #medal{margin-left:auto;display:flex;align-items:center;gap:6px;font:400 22px/1 var(--pop);font-variant-numeric:tabular-nums}
+#bar.home #where{margin-left:auto}#bar.home #medal{margin-left:4px}
 #medal.up{animation:b .3s}@keyframes b{50%{transform:scale(1.18)}}
 #play{position:fixed;inset:54px 0 0;z-index:2;background:var(--room)}
 #play iframe{width:100%;height:100%;border:0;display:block}
 [hidden]{display:none!important}
 </style></head><body>
-<div id="bar"><button id="back" hidden>← もどる</button><span id="where">いらっしゃいませ</span><span id="medal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffcf3f" stroke="#c8892a" stroke-width="3"/><g fill="#d8921f"><ellipse cx="15" cy="18" rx="4.6" ry="3.8"/><circle cx="9.3" cy="13.4" r="2"/><circle cx="13" cy="10.4" r="2"/><circle cx="17" cy="10.4" r="2"/><circle cx="20.7" cy="13.4" r="2"/></g></svg><b id="num" aria-label="メダルの枚数">30</b></span><button id="get" hidden>猫にもらう</button></div>
+<div id="bar"><button id="back" hidden>← もどる</button><span id="where">所持にゃんコイン</span><span id="medal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffcf3f" stroke="#c8892a" stroke-width="3"/><g fill="#d8921f"><ellipse cx="15" cy="18" rx="4.6" ry="3.8"/><circle cx="9.3" cy="13.4" r="2"/><circle cx="13" cy="10.4" r="2"/><circle cx="17" cy="10.4" r="2"/><circle cx="20.7" cy="13.4" r="2"/></g></svg><b id="num" aria-label="メダルの枚数">30</b></span><button id="get" hidden>猫にもらう</button></div>
 <style>
 main{max-width:640px;margin:auto;padding:70px 14px 0}
 h1{margin:6px 0 2px;text-align:center;font:400 clamp(44px,14.5vw,84px)/1.05 var(--pop);color:var(--sun);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}
@@ -41,12 +42,14 @@ h1{margin:6px 0 2px;text-align:center;font:400 clamp(44px,14.5vw,84px)/1.05 var(
 a.m:active{transform:translateY(5px);box-shadow:0 2px 0 #241a45}
 .m.w{grid-column:1/-1}
 .m h2{margin:2px 0 8px;text-align:center;font:400 clamp(15px,4.4vw,24px)/1.2 var(--pop);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.m:not(.w) h2{display:grid;place-content:center;min-height:2.5em;font-size:clamp(17px,5vw,28px);margin:0 0 6px}
+.m:not(.w) h2.long{font-size:clamp(12.5px,3.65vw,24px);min-height:calc(2.5*clamp(17px,5vw,28px));white-space:nowrap}
 .m.w h2{font-size:clamp(26px,8vw,38px)}
 .m .s{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border:5px solid var(--ink);border-radius:12px;background:#241a45}
 .m.w .s{aspect-ratio:16/9;object-position:50% 45%}
 .m p{margin:9px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;line-height:1.3}
 .m p b{background:var(--cream);border:3px solid var(--ink);border-radius:10px;padding:2px 9px}
-.m p span{color:#fff;font-size:15px}
+.m p span{color:#fff;font:400 clamp(17px,4.8vw,22px)/1.2 var(--pop)}
 .soon{background:#6a5f86;color:#fff}
 .soon .s{display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,#8c81a8 0 16px,#7d7299 16px 32px);color:#fff;padding:8px}
 footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff5;font-size:14px;background:radial-gradient(circle at 20px 20px,#54448a 7px,transparent 8px) 0 0/40px 40px}
@@ -56,11 +59,11 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 <div id="hello" aria-hidden="true"></div>
 <p id="say" aria-live="polite">メダルを増やして、猫をさらおう</p>
 <div id="floor">
-<a class="m w" href="#coin" style="--c:#e8543c"><h2>にゃんコイン</h2><img class="s" src="t-coin.webp" alt="メダルと猫がぎっしりのメダル落とし"><p><span>押し出してメダルをかせぐ</span><b>1枚ずつ</b></p></a>
-<a class="m" href="#crane" style="--c:#2f9aa8"><h2>キャットミューティレーション</h2><img class="s" src="t-crane.webp" alt="UFOが猫をつかむクレーンゲーム"><p><span>猫をさらう</span><b>1回 3枚</b></p></a>
-<a class="m" href="#run" style="--c:#fc8d38"><h2>にゃにゃ走々</h2><img class="s" src="t-run.webp" alt="猫が走ってきゅうりをよけるゲーム"><p><span>新記録でメダル</span><b>1回 2枚</b></p></a>
-<div class="m soon" style="--c:#6a5f86"><h2>にゃにゃっと</h2><div class="s">準備中<br>きゅうりタワーを倒す</div></div>
-<div class="m soon" style="--c:#6a5f86"><h2>にゃん競</h2><div class="s">準備中<br>猫のレース</div></div>
+<a class="m w" href="#coin" style="--c:#e8543c"><h2>にゃんコイン</h2><img class="s" src="t-coin.webp" alt="メダルと猫がぎっしりのメダル落とし"><p><span>かせぐ</span><b>1枚ずつ</b></p></a>
+<a class="m" href="#crane" style="--c:#2f9aa8"><h2 class="long">キャット<br>ミューティレーション</h2><img class="s" src="t-crane.webp" alt="UFOが猫をつかむクレーンゲーム"><p><span>さらう</span><b>1回 3枚</b></p></a>
+<a class="m" href="#run" style="--c:#fc8d38"><h2>にゃにゃ走々</h2><img class="s" src="t-run.webp" alt="猫が走ってきゅうりをよけるゲーム"><p><span>はしる</span><b>1回 2枚</b></p></a>
+<div class="m soon" style="--c:#6a5f86"><h2>にゃにゃっと</h2><div class="s">準備中</div><p><span>くずす</span></p></div>
+<div class="m soon" style="--c:#6a5f86"><h2>にゃん競</h2><div class="s">準備中</div><p><span>狂喜乱舞</span></p></div>
 </div>
 <footer>メダルはこのゲームセンターの中だけで使えます。買ったり、お金に換えたりはできません。</footer>
 </main>
@@ -71,7 +74,7 @@ footer{margin:26px -14px 0;padding:22px 14px 34px;text-align:center;color:#d9cff
 const $=i=>document.getElementById(i),GAMES={coin:['coin.html','にゃんコイン'],crane:['crane.html','クレーン'],run:['run.html','にゃにゃ走々']};
 $('hello').innerHTML=[4,1,12,17].map(i=>`<i style="background-position:-${i*74}px 0;background-size:${74*NYA_CATS.length}px 74px"></i>`).join('');
 // ゲームは iframe で開く。スマホの「戻る」でも入り口にもどれるように、#の名前で切りかえる
-function route(){const k=location.hash.slice(1),g=GAMES[k];$('play').innerHTML='';$('play').hidden=!g;$('lobby').hidden=!!g;$('back').hidden=!g;$('where').textContent=g?g[1]:'いらっしゃいませ';
+function route(){const k=location.hash.slice(1),g=GAMES[k];$('play').innerHTML='';$('play').hidden=!g;$('lobby').hidden=!!g;$('back').hidden=!g;$('bar').className=g?'':'home';$('where').textContent=g?g[1]:'所持にゃんコイン';
  if(g){const f=document.createElement('iframe');f.src=g[0];f.title=g[1];f.allow='autoplay; web-share; clipboard-write';$('play').append(f);f.onload=()=>f.contentWindow?.focus()}}
 addEventListener('hashchange',route);$('back').onclick=()=>{location.hash='';route()};
 Nya.on((m,n)=>{$('num').textContent=m;$('get').hidden=m>=3;$('where').hidden=m<3&&innerWidth<430;if(n>0){$('medal').classList.remove('up');void $('medal').offsetWidth;$('medal').classList.add('up')}});
