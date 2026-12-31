@@ -154,9 +154,9 @@ function draw(){const cw=cv.clientWidth,ch=cv.clientHeight,d=Math.min(devicePixe
   if(st==='aim')ghost.forEach(t=>el('rgba(64,36,19,.28)',t.x,t.y,3.4,3.4));
   // パチンコ
   const rest={x:SX,y:SY},A=pull&&st==='aim'?aim():null,cp=A?{x:SX-Math.cos(A.ang)*A.pow*46,y:SY-Math.sin(A.ang)*A.pow*46}:rest;
-  const band=(x)=>{g.strokeStyle='#8f2f22';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(x,SY-4);g.lineTo(cp.x-(A?14:0),cp.y+4);g.stroke()};
-  if(st==='aim')band(SX+17);g.strokeStyle=INK;g.lineCap=g.lineJoin='round';for(const[c,w]of[[INK,20],['#a9683a',12]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(SX,G-4);g.lineTo(SX,SY+44);g.moveTo(SX-19,SY);g.lineTo(SX,SY+44);g.lineTo(SX+19,SY);g.stroke()}
-  if(st==='aim'){if(A&&A.l>14){const K=KIND[sel],v=(5+10.5*A.pow)*K.sp,gr=.278*(sel==='tori'?.08:1);let x=SX,y=SY,vx=Math.cos(A.ang)*v,vy=Math.sin(A.ang)*v;for(let i=1;i<=(sel==='tori'?14:26);i++){vy+=gr;x+=vx;y+=vy;if(i%2===0&&y<G)el('rgba(255,255,255,.92)',x,y,4-i*.08,4-i*.08)}}cat(sel,cp.x,cp.y,A?A.ang*.4:0);band(SX-17)}
+  const band=(x)=>{g.strokeStyle='#8f2f22';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x,SY-4);g.lineTo(cp.x-(A?14:0),cp.y+4);g.stroke()};
+  if(st==='aim')band(SX+16);g.strokeStyle=INK;g.lineCap=g.lineJoin='round';for(const[c,w]of[[INK,14],['#a9683a',7]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(SX,G-4);g.lineTo(SX,SY+34);g.moveTo(SX-17,SY-2);g.lineTo(SX,SY+34);g.lineTo(SX+17,SY-2);g.stroke()}
+  if(st==='aim'){if(A&&A.l>14){const K=KIND[sel],v=(5+10.5*A.pow)*K.sp,gr=.278*(sel==='tori'?.08:1);let x=SX,y=SY,vx=Math.cos(A.ang)*v,vy=Math.sin(A.ang)*v;for(let i=1;i<=(sel==='tori'?14:26);i++){vy+=gr;x+=vx;y+=vy;if(i%2===0&&y<G)el('rgba(255,255,255,.92)',x,y,4-i*.08,4-i*.08)}}cat(sel,cp.x,cp.y,A?A.ang*.4:0);band(SX-16)}
   if(S.cat){const c=S.cat,p=c.b.position;
    if(c.k==='niji'){['#e8543c','#fc8d38','#ffd45e','#5fa04e','#4a78c9','#8a4fb0'].forEach((q,i)=>{g.strokeStyle=q;g.lineWidth=4;g.beginPath();trail.forEach((t,j)=>g.lineTo(t.x,t.y+(i-2.5)*4));g.stroke()})}
    else if(c.k==='tori'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4;for(const q of[-10,0,10]){g.beginPath();g.moveTo(p.x-26,p.y+q);g.lineTo(Math.max(SX,p.x-90),p.y+q);if(!c.hit)g.stroke()}}

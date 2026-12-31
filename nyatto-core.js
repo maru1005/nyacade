@@ -1,6 +1,6 @@
 // にゃにゃっと：ステージの形と、猫ごとの飛び方（画面とテストの両方から使う）
 (root=>{
-const W=400,G=520,SX=80,SY=404; // 横幅、床の高さ、パチンコの位置
+const W=400,G=520,SX=80,SY=450; // 横幅、床の高さ、パチンコの位置
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // 猫：sp速さ de重さ
 const KIND={
@@ -14,7 +14,7 @@ const KIND={
  rug:{i:16,n:'猫のじゅーたん',sp:.8,de:.1,say:'★5のすごいやつ',cost:300,lv:20,crane:1},
  kushi:{i:14,n:'ねこ串',sp:1.25,de:1.7,say:'空中で3匹に分裂。軽い',cost:180,lv:25,crane:1},
  niji:{i:15,n:'虹キャット',sp:1,de:2.4,say:'ブーメラン',cost:200,lv:25,crane:1}};
-const SEED=[1,1,1,1,1,1,2,1,16,1,3,4,1,10,1,16,2,1,1,1,1,1,10,14,12,1,1,1,1,16,2,2,1,1,11,5,3,2,3,27,1,2,1,1,2,16,1,1,4,2];
+const SEED=[1,1,1,1,1,1,2,1,16,1,8,4,1,10,1,16,2,5,1,1,1,1,10,13,1,2,1,11,1,8,2,2,3,1,11,5,3,2,3,27,4,2,1,3,4,2,2,2,2,8];
 // 積むもの：[幅, 高さ, 重さ]
 const ITEM={c:[66,18,.0009],b:[46,42,.0011],s:[58,34,.0011],l:[128,16,.0009],n:[42,24,.0019],h:[74,15,.0014],z:[68,24,.0006],t:[36,34,.0005],y:[34,34,.0006],L:[190,16,.0009],H:[16,60,.0012]};
 // そのレベルで初めて出るもの
@@ -23,7 +23,7 @@ const TYPE='mix n pyr gate h ped two kaidan z bridge heap kinoko t two domino py
 function stage(lv,seed){const q=lv>50?41+(lv-51)%10:lv,r=rnd((seed??SEED[q-1]??1)*7919+q*104729),k=Math.min(5,Math.floor((q-1)/6)),B=[];let base=0,line=70,shots=3,cx=292+Math.floor(r()*18-9);
  const col=(x,y0,list)=>{let y=y0;for(const b of list){const[w,h]=ITEM[b];B.push({t:b,x:x+(b==='c'||b==='h'?(B.length%2?3:-3):0),y:G-y-h/2,w,h});y+=h}return y};
  const R=(n,c)=>Array(n).fill(c),I=n=>Math.floor(r()*n);
- const done=(t,post=0,px=0)=>{const left=Math.min(...B.map(b=>b.x-b.w/2)),right=Math.max(...B.map(b=>b.x+b.w/2));return{t,q,B,base,cx,line,shots,post,px,left,right,heavy:q<9?[.5,.5,.55,.55,.6,.75,.95,1.2][q-1]:['pyr','kaidan'].includes(t)?1+k*.1:t==='house'?.45:'bridge wall castle'.includes(t)?.6+k*.05:1.35+k*.24}};
+ const done=(t,post=0,px=0)=>{const left=Math.min(...B.map(b=>b.x-b.w/2)),right=Math.max(...B.map(b=>b.x+b.w/2));return{t,q,B,base,cx,line,shots,post,px,left,right,heavy:q<9?[.5,.5,.55,.55,.6,.75,.95,1.2][q-1]:['pyr','kaidan'].includes(t)?1+k*.1:t==='house'||t==='castle'?.45:'bridge wall castle'.includes(t)?.6+k*.05:1.35+k*.24}};
  // レベル3までは、スワイプしなくても見えるところに置く
  if(q<=3){cx+=[34,44,53][q-1];if(q===1)col(cx,0,R(5+I(2),'c'));else if(q===2)col(cx,0,R(3,r()<.5?'b':'s'));else col(cx,0,R(8+I(2),'c'));return done(['cuke','box','tall'][q-1])}
  // そこから、少しずつ遠くなる
@@ -52,7 +52,7 @@ function stage(lv,seed){const q=lv>50?41+(lv-51)%10:lv,r=rnd((seed??SEED[q-1]??1
  else if(t==='castle'){for(const x of[-96,96])col(cx+x,0,['b','b','b','y']);for(const x of[-48,0,48])col(cx+x,0,['b','b']);col(cx,84,['z','n','y']);line=100;shots=6}
  else{base=54+k*10;col(cx,base,heap(80+k*8));line=base+50}
  // つめとぎ柱：手前に立って、まっすぐな弾をじゃまする
- const post=q>5&&r()<.55?46+I(t==='bridge'?25:50+k*12):0,px=Math.round(Math.min(...B.map(b=>b.x-b.w/2)))-60-I(40);
+ const post=q>5&&r()<.55?36+I(t==='bridge'?16:24+k*7):0,px=Math.round(Math.min(...B.map(b=>b.x-b.w/2)))-60-I(40);
  return done(t,post,px)}
 function make(M,lv,seed){const d=stage(lv,seed),eng=M.Engine.create({enableSleeping:true,positionIterations:10,velocityIterations:8});eng.gravity.y=1;
  const st={isStatic:true,friction:.9},fix=[M.Bodies.rectangle(W/2,G+40,2400,80,st)];if(d.base)fix.push(M.Bodies.rectangle(d.cx,G-d.base/2,92,d.base,st));
