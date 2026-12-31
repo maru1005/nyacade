@@ -24,8 +24,8 @@ function stage(lv,seed){const q=lv>50?41+(lv-51)%10:lv,r=rnd((seed??SEED[q-1]??1
  const col=(x,y0,list)=>{let y=y0;for(const b of list){const[w,h]=ITEM[b];B.push({t:b,x:x+(b==='c'||b==='h'?(B.length%2?3:-3):0),y:G-y-h/2,w,h});y+=h}return y};
  const R=(n,c)=>Array(n).fill(c),I=n=>Math.floor(r()*n);
  const done=(t,post=0,px=0)=>{const left=Math.min(...B.map(b=>b.x-b.w/2)),right=Math.max(...B.map(b=>b.x+b.w/2));return{t,q,B,base,cx,line,shots,post,px,left,right,heavy:q<9?[.5,.5,.55,.55,.6,.75,.95,1.2][q-1]:['pyr','kaidan'].includes(t)?1+k*.1:t==='house'?.45:'bridge wall castle'.includes(t)?.6+k*.05:1.35+k*.24}};
- // レベル3までは近い
- if(q<=3){if(q===1)col(cx,0,R(5+I(2),'c'));else if(q===2)col(cx,0,R(3,r()<.5?'b':'s'));else col(cx,0,R(8+I(2),'c'));return done(['cuke','box','tall'][q-1])}
+ // レベル3までは、スワイプしなくても見えるところに置く
+ if(q<=3){cx+=[34,44,53][q-1];if(q===1)col(cx,0,R(5+I(2),'c'));else if(q===2)col(cx,0,R(3,r()<.5?'b':'s'));else col(cx,0,R(8+I(2),'c'));return done(['cuke','box','tall'][q-1])}
  // そこから、少しずつ遠くなる
  cx+=70+Math.min(230,(q-4)*8);shots=4;
  const U=['c','b','s'];for(const[l,c]of[[5,'n'],[8,'h'],[12,'z'],[16,'t']])if(q>=l)U.push(c);

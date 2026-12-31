@@ -142,7 +142,7 @@ function draw(){const cw=cv.clientWidth,ch=cv.clientHeight,d=Math.min(devicePixe
  // 縦は幅に、横は高さに合わせる。横で高く飛んだときは、猫を追って上を見る
  const wide=cw>ch;z=wide?ch/380:cw/W;const Hh=ch/z;Ww=cw/z;
  // ふだんの位置。横画面でタワーが遠いときは、パチンコを左に寄せて両方見せる
- {const R=S?S.d.right+45:0,b=wide?W/2-Ww*.46:0;home=wide?Math.max(b,Math.min(R-Ww,SX-125)):0;far=Math.max(home,R-Ww);if(vl<home&&st!=='fly')vl=home;ox=-vl}const cy=wide&&S?.cat?S.cat.b.position.y:999;cam+=((wide?Math.max(0,(G+34-Hh)+50-cy):0)-cam)*.12;const off=Hh-(G+34)+cam;offY=off;X0=-ox-12;X1=Ww-ox+12;
+ {const R=S?S.d.right+(S.d.q<4?8:45):0,b=wide?W/2-Ww*.46:0;home=wide?Math.max(b,Math.min(R-Ww,SX-125)):0;far=Math.max(home,R-Ww);if(vl<home&&st!=='fly')vl=home;ox=-vl}const cy=wide&&S?.cat?S.cat.b.position.y:999;cam+=((wide?Math.max(0,(G+34-Hh)+50-cy):0)-cam)*.12;const off=Hh-(G+34)+cam;offY=off;X0=-ox-12;X1=Ww-ox+12;
  g.setTransform(z*d,0,0,z*d,ox*z*d,off*z*d);if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);room(-off-10);
  g.fillStyle='#c98550';g.fillRect(X0,G,X1-X0,80);g.fillStyle='#b5713f';for(let i=Math.floor(X0/96);i*96<X1;i++)g.fillRect(i*96+20,G,4,80);g.fillStyle=INK;g.fillRect(X0,G-2,X1-X0,4);
  if(S){const D=S.d;
