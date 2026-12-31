@@ -18,7 +18,7 @@ const SEED=[1,1,1,1,1,1,2,1,16,1,8,4,1,10,1,16,2,5,1,1,1,1,10,13,1,2,1,11,1,8,2,
 // 積むもの：[幅, 高さ, 重さ]
 const ITEM={c:[66,18,.0009],b:[46,42,.0011],s:[58,34,.0011],l:[128,16,.0009],n:[42,24,.0019],h:[74,15,.0014],z:[68,24,.0006],t:[36,34,.0005],y:[34,34,.0006],L:[190,16,.0009],H:[16,60,.0012]};
 // そのレベルで初めて出るもの
-const NEW={4:'よこにスワイプでのぞける',5:'猫缶がきた！',8:'本がきた！',10:'タワーが2つ！',12:'ざぶとんがきた！',16:'トイレットペーパー！',20:'毛糸玉がきた！',30:'タワーが3つ！',11:'かいだん！',13:'橋がかかった！',15:'きのこ！',18:'本のドミノ！',21:'おうち！',25:'かべ！',32:'ぐらぐら！',50:'おしろ！'};
+const NEW={5:'猫缶がきた！',8:'本がきた！',10:'タワーが2つ！スワイプでのぞいてね',12:'ざぶとんがきた！',16:'トイレットペーパー！',20:'毛糸玉がきた！',30:'タワーが3つ！',11:'かいだん！',13:'橋がかかった！',15:'きのこ！',18:'本のドミノ！',21:'おうち！',25:'かべ！',32:'ぐらぐら！',50:'おしろ！'};
 const TYPE='mix n pyr gate h ped two kaidan z bridge heap kinoko t two domino pyr two house bridge gate twin wall two kinoko pyr domino tri gate zig heap ped tri kaidan two house pyr tri bridge wall domino zig house twin kinoko bridge two castle'.split(' '); // レベル4から
 function stage(lv,seed){const q=lv>50?41+(lv-51)%10:lv,r=rnd((seed??SEED[q-1]??1)*7919+q*104729),k=Math.min(5,Math.floor((q-1)/6)),B=[];let base=0,line=70,shots=3,cx=292+Math.floor(r()*18-9);
  const col=(x,y0,list)=>{let y=y0;for(const b of list){const[w,h]=ITEM[b];B.push({t:b,x:x+(b==='c'||b==='h'?(B.length%2?3:-3):0),y:G-y-h/2,w,h});y+=h}return y};
