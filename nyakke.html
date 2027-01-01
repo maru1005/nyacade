@@ -53,7 +53,9 @@ main{max-width:none;flex-direction:row}
 const $=i=>document.getElementById(i),INK='#402413',calmUI=matchMedia('(prefers-reduced-motion:reduce)').matches,COST=2,TIME=300,MISS=3;
 // 自己ベストを更新したときだけコインがもらえる
 const prize=gain=>Math.min(60,gain*3);
-let save={best:1,sound:false};try{save={...save,...JSON.parse(localStorage.getItem('nyakke')||'{}')}}catch{}
+let save={best:1,top:1,v:1,sound:false};try{save={...save,...JSON.parse(localStorage.getItem('nyakke')||'{}')}}catch{}
+// 難しくした版から、自己ベストは1からやり直し（始められるレベルはそのまま）
+if(save.v<2){save.top=save.best;save.best=1;save.v=2}
 const store=()=>{try{localStorage.setItem('nyakke',JSON.stringify(save))}catch{}};
 // ==== 音 ====
 let AC=null,OUT;function audio(){if(!save.sound)return null;if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return null;AC=new C();OUT=AC.createGain();OUT.gain.value=.6;OUT.connect(AC.destination)}if(AC.state!=='running')AC.resume();return AC}
@@ -84,34 +86,52 @@ const nameOf=k=>k.startsWith('cat')?NYA_CATS[+k.slice(3)].n:NYAKKE_ITEMS[k][0],u
 const I=n=>Math.floor(Math.random()*n),pick=a=>a[I(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=I(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 function rule(L){
  const mode=L>=25?'dark':L>=18?'shadow':'color',room=L<8?0:L<13?1:L<18?2:L<25?3:4;
- let n,s,see,want;
- if(L<4){n=[9,14,20][L-1];s=[84,78,72][L-1];see=.97;want=[[L<3?'cat0':pick(['cat1','cat3','cat8','cat17']),1]]}
- else if(L<8){n=18+L*2;s=80-L*2;see=.75;want=[[L<6?'cat0':pick(['cat0','cat4','cat5','cat6','cat8','cat12']),L-1]]}
- else if(L<13){n=24+L*3;s=82-L*1.8;see=.6;want=[[pick(Object.keys(LIKE)),2],[pick(ITEMS),L<10?2:3]]}
- else if(L<18){n=36+L*3;s=76-L*1.1;see=.5;const[a,b]=shuf(ITEMS);want=[[pick(Object.keys(LIKE)),2],[a,2],[b,L<15?1:3]]}
- else if(L<25){n=40+(L-18)*5;s=61-(L-18)*1.2;see=.6;const[a,b]=shuf(SHAPE);want=[[a,L<21?1:2],[b,2],[pick(SCAT),1]]}
- else{n=Math.min(78,34+(L-25)*4);s=Math.max(42,58-(L-25)*1.1);see=.72;const[a,b]=shuf(SHAPE);want=[[a,1+(L>27)],[b,1+(L>30)],[pick(SCAT),1]]}
- return{L,mode,room,n,s,see,turn:L<4?.12:L<8?.3:L<13?.6:Math.PI,flip:L>9,want}}
+ // n＝数 s＝大きさ see＝さがすものが最低どれだけ見えるか heap＝山の数（0は部屋じゅう） near＝そっくりさんの数
+ let n,s,see,want,heap=0,near=0;
+ if(L<4){n=[11,16,21][L-1];s=[84,80,78][L-1];see=[.75,.62,.52][L-1];heap=1;want=[[L<3?'cat0':pick(['cat1','cat3','cat8','cat17']),1]]}
+ else if(L<8){n=20+L*3;s=80-L;see=.48;heap=L<6?2:3;near=3+L;want=[[L<6?'cat0':pick(['cat0','cat4','cat5','cat6','cat8','cat12']),L-1]]}
+ else if(L<13){n=30+L*3;s=82-L*1.2;see=.42;heap=L<11?3:4;near=6+(L>>1);want=[[pick(Object.keys(LIKE)),2],[pick(ITEMS),L<10?2:3]]}
+ else if(L<18){n=40+L*3;s=82-L*.9;see=.36;near=14;const[a,b]=shuf(ITEMS);want=[[pick(Object.keys(LIKE)),2],[a,2],[b,L<15?2:3]]}
+ else if(L<25){n=66+(L-18)*4;s=66-(L-18);see=.42;near=14;const[a,b]=shuf(SHAPE);want=[[a,L<21?1:2],[b,2],[pick(SCAT),1]]}
+ else{n=Math.min(88,58+(L-25)*4);s=Math.max(46,60-(L-25)*1.1);see=.72;near=12;const[a,b]=shuf(SHAPE);want=[[a,1+(L>26)],[b,2],[pick(SCAT),1]]}
+ return{L,mode,room,n,s,see,heap,near,turn:L<4?.35:L<8?.5:L<13?.8:Math.PI,flip:L>5,want}}
+// 影が似ているもの
+const SIM={cuke:['pencil','ebi','banana'],yarn:['bell','donut','apple'],fish:['ebi','cuke'],milk:['toipe','can'],mouse:['sock','pot'],mug:['milk','toipe','pot'],umb:['hat','spoon'],clock:['bell','yarn'],sci:['megane','key'],key:['spoon','pencil'],spoon:['pencil','key','bulb'],pan:['yarn','spoon'],banana:['cuke','sock'],apple:['yarn','bell','onigiri'],onigiri:['hat','apple'],pot:['mug','hat'],sock:['banana','mouse'],hat:['onigiri','umb'],bulb:['ice','spoon'],cactus:['guitar','ice'],pencil:['spoon','cuke','key'],megane:['sci','key'],donut:['yarn','bell'],bell:['yarn','apple','clock'],guitar:['bulb','pan'],ebi:['cuke','fish'],ice:['bulb','guitar']};
+// 見分けるのに大事な場所：タコネッコは足、キャットリーはとさか
+const PART={cat0:['cat12',(u,v)=>v>.34],cat12:['cat0',(u,v)=>v>.34],cat2:['cat17',(u,v)=>v<-.02],cat17:['cat2',(u,v)=>v<-.02]};
 // ==== 部屋を作る ====
 const A=230000;let D=null,W=400,H=575;
 const inside=(o,x,y)=>{const dx=x-o.x,dy=y-o.y,c=Math.cos(-o.a),s=Math.sin(-o.a),u=(dx*c-dy*s)*o.f/o.s+.5,v=(dx*s+dy*c)/o.s+.5;return u>=0&&u<1&&v>=0&&v<1&&sp[o.k].m[(v*MK|0)*MK+(u*MK|0)]};
 const world=(o,[u,v])=>{const c=Math.cos(o.a),s=Math.sin(o.a),x=u*o.f*o.s,y=v*o.s;return[o.x+x*c-y*s,o.y+x*s+y*c]};
 // 上に重なっているものをのぞいて、どれだけ見えているか
-function seen(o,all){const i=all.indexOf(o),up=all.slice(i+1).filter(q=>Math.hypot(q.x-o.x,q.y-o.y)<(q.s+o.s)*.71),P=sp[o.k].pts;let n=0,t=0;for(let j=0;j<P.length;j+=5){t++;const[x,y]=world(o,P[j]);if(!up.some(q=>inside(q,x,y)))n++}return n/t}
+function seen(o,all,only){const i=all.indexOf(o),up=all.slice(i+1).filter(q=>Math.hypot(q.x-o.x,q.y-o.y)<(q.s+o.s)*.71),P=only?sp[o.k].pts.filter(q=>only(...q)):sp[o.k].pts,jump=only?2:5;let n=0,t=0;for(let j=0;j<P.length;j+=jump){t++;const[x,y]=world(o,P[j]);if(!up.some(q=>inside(q,x,y)))n++}return n/t}
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+// ちゃんと見分けられるくらい、見えているか
+const fair=(o,all,R)=>{const q=PART[o.k],ks=R.want.map(w=>w[0]);if(q&&R.mode==='color'&&(ks.includes(o.k)||ks.includes(q[0]))&&seen(o,all,q[1])<.5)return false;return seen(o,all)>=(o.t?R.see:.5)};
 function build(R,want){
- const ks=new Set(want.map(w=>w[0])),list=[],cat=want[0][0].startsWith('cat')?want[0][0]:null;
- for(const[k,n]of want)for(let i=0;i<n;i++)list.push([k,1]);
- const like=(LIKE[cat]||[]).map(i=>'cat'+i).filter(k=>!ks.has(k)),oc=CATS.filter(k=>!ks.has(k)&&!(R.L<4&&(like.includes(k)||k==='cat14'||k==='cat16'))),oi=ITEMS.filter(k=>!ks.has(k));
- const near=R.L<4?0:Math.min(10,2+Math.floor(R.L/2)),catRate=R.L<8?.45:R.mode==='color'?.3:.18;let deck=shuf(oi);
- while(list.length<R.n){const i=list.length;if(R.mode==='color'&&like.length&&i<near+3)list.push([pick(like),0]);else if(Math.random()<catRate)list.push([pick(oc),0]);else{if(!deck.length)deck=shuf(oi);list.push([deck.pop(),0])}}
+ const ks=new Set(want.map(w=>w[0])),list=[];for(const[k,n]of want)for(let i=0;i<n;i++)list.push([k,1]);
+ const cat=want[0][0],like=(R.mode==='color'?(LIKE[cat]||[]).map(i=>'cat'+i):want.flatMap(w=>SIM[w[0]]||[])).filter(k=>!ks.has(k));
+ const oc=CATS.filter(k=>!ks.has(k)&&!(R.L<4&&((LIKE[cat]||[]).includes(+k.slice(3))||k==='cat14'||k==='cat16'))),oi=ITEMS.filter(k=>!ks.has(k)),catRate=R.L<8?.45:R.mode==='color'?.3:.18;
+ let deck=shuf(oi);for(let i=0;like.length&&i<R.near;i++)list.push([pick(like),2]);
+ while(list.length<R.n){if(Math.random()<catRate)list.push([pick(oc),0]);else{if(!deck.length)deck=shuf(oi);list.push([deck.pop(),0])}}
+ // 山のまん中。長いほうの向きに、ならべる
+ const tall=H>W,hs=[...Array(R.heap)].map((_,i)=>{const a=(i+.5)/R.heap+gauss()*.05,b=.5+(R.heap>1?(i%2?.17:-.17):0)+gauss()*.05;return tall?[b*W,a*H]:[a*W,b*H]}),rad=R.heap?Math.sqrt(R.n/R.heap)*R.s*.62:0;
  const all=[];for(const[k,t]of shuf(list)){const s=R.s*(k.startsWith('cat')?1.12:1)*(.9+Math.random()*.2),m=s*.46;let b=null;
-  for(let q=0;q<9;q++){const x=m+Math.random()*(W-2*m),y=m+Math.random()*(H-2*m),d=all.reduce((z,o)=>Math.min(z,Math.hypot(o.x-x,o.y-y)),999);if(!b||d>b.d)b={x,y,d}}
-  all.push({k,t,x:b.x,y:b.y,s,a:(Math.random()*2-1)*R.turn,f:R.flip&&Math.random()<.5?-1:1})}
- // さがすものは、かならず決まった割合より多く見えるようにする
- for(const o of all.filter(q=>q.t)){let v=seen(o,all);for(let g=0;v<R.see&&g<all.length;g++){const i=all.indexOf(o);if(i===all.length-1)break;all.splice(i,1);all.splice(i+1,0,o);v=seen(o,all)}}
+  // 山は好きなだけ重ねる。部屋じゅうのときは、すきまができない程度にばらす
+  for(let q=0;q<(R.heap?1:3);q++){const c=R.heap&&Math.random()<.9?pick(hs):null,x=c?c[0]+gauss()*rad*1.25:m+Math.random()*(W-2*m),y=c?c[1]+gauss()*rad*1.25:m+Math.random()*(H-2*m),d=all.reduce((z,o)=>Math.min(z,Math.hypot(o.x-x,o.y-y)),999);if(!b||d>b.d)b={x:Math.max(m,Math.min(W-m,x)),y:Math.max(m,Math.min(H-m,y)),d}}
+  all.push({k,t:t===1?1:0,like:t===2,x:b.x,y:b.y,s,a:(Math.random()*2-1)*R.turn,f:R.flip&&Math.random()<.5?-1:1})}
+ // さがすものは一度いちばん下にもぐらせて、見分けられるところまで上げる
+ const up=(o,low)=>{let i=all.indexOf(o);if(low){all.splice(i,1);all.unshift(o);i=0}while(!fair(o,all,R)&&i<all.length-1){all.splice(i,1);all.splice(++i,0,o)}};
+ for(const o of all.filter(q=>q.like))up(o);for(const o of all.filter(q=>q.t))up(o,1);
+ // 見えすぎている子は、ほかのものの下へもぐらせる（見分けられる範囲で、いちばんかくれる場所）
+ const hide=R.mode==='dark'?0:R.L<2?0:R.L<8?.55:R.L<13?.75:.9;
+ for(const o of all.filter(q=>q.t))if(Math.random()<hide&&seen(o,all)>R.see+.2){const at=all.indexOf(o),keep={x:o.x,y:o.y};all.splice(at,1);let b=null;
+  for(let q=0;q<14;q++){const c=pick(all),m=o.s*.46;o.x=Math.max(m,Math.min(W-m,c.x+gauss()*o.s*.7));o.y=Math.max(m,Math.min(H-m,c.y+gauss()*o.s*.7));const i=I(Math.ceil(all.length*.6));all.splice(i,0,o);if(fair(o,all,R)){const v=seen(o,all);if(!b||v<b.v)b={v,i,x:o.x,y:o.y}}all.splice(i,1);if(b&&b.v<R.see+.12)break}
+  if(b){o.x=b.x;o.y=b.y;all.splice(b.i,0,o)}else{Object.assign(o,keep);all.splice(at,0,o)}}
+ for(const o of all.filter(q=>q.t))up(o);
  return all}
 function make(L,R0){const cv=$('c'),r=(cv.clientWidth||390)/(cv.clientHeight||560);W=Math.sqrt(A*r);H=A/W;const R=R0||rule(L);let all;
- for(let g=0;g<12;g++){all=build(R,R.want);if(all.filter(o=>o.t).every(o=>seen(o,all)>=R.see))break}
+ let best=null;for(let g=0;g<12;g++){const a=build(R,R.want),bad=a.filter(o=>o.t&&!fair(o,a,R)).length*9+a.filter(o=>o.like&&!fair(o,a,R)).length;if(!best||bad<best.bad)best={a,bad};if(!bad)break}all=best.a;
  D={...R,all,wide:r>1,all0:all.length};paint();chips()}
 // ==== 進行 ====
 let st='menu',time=TIME,T=0,fx=[],msg='',msgT=0,gap=0,from=1,shake=0,endT=0;
@@ -122,17 +142,18 @@ const order=()=>D.mode==='shadow'?(D.L===18?'シルエットでさがせ！':'�
 const say=(t,s=1.5)=>{msg=t;msgT=s};
 function level(L){make(L);st='play';say(order())}
 function menu(){st='menu';$('menu').hidden=false;$('ttl').textContent='にゃっけ！';$('ttl').className='';$('info').innerHTML=`持ち時間は5分。まちがえると${MISS}秒へる<br>のこった時間で、どこまで行けるかな${save.best>1?`<br>自己ベスト レベル${save.best}`:''}`;btn()}
-function btn(){$('go').textContent=`${st==='menu'?'はじめる':'もう1回'}（${COST}枚）`;const a=[1,10,18].filter(l=>save.best>=l);if(!a.includes(from))from=1;$('from').hidden=a.length<2;$('from').innerHTML=a.map(l=>`<button data-l="${l}" aria-pressed="${l===from}">レベル${l}から</button>`).join('')}
+function btn(){$('go').textContent=`${st==='menu'?'はじめる':'もう1回'}（${COST}枚）`;const a=[1,10,18].filter(l=>Math.max(save.best,save.top)>=l);if(!a.includes(from))from=1;$('from').hidden=a.length<2;$('from').innerHTML=a.map(l=>`<button data-l="${l}" aria-pressed="${l===from}">レベル${l}から</button>`).join('')}
 $('from').onclick=e=>{const b=e.target.closest('button');if(b){from=+b.dataset.l;btn()}};
 $('go').onclick=()=>{audio();if(!Nya.spend(COST)){$('info').textContent='コインが足りない。上のボタンで猫にもらってね';return}time=TIME;fx=[];$('menu').hidden=true;meow();level(from)};
 function over(){st='over';endT=2.6;time=0;say('じかんぎれ！',2.6);tone(330,220,.2,.18);tone(247,140,.35,.18,.2);paint()}
-function result(){st='end';const g=D.L-save.best,c=g>0?prize(g):0;if(g>0){save.best=D.L;store();Nya.add(c);jingle([3,7,10,15]);meow(1.1,.4)}
- $('menu').hidden=false;$('ttl').textContent=`レベル${D.L}まで`;$('ttl').className='s';$('info').innerHTML=g>0?`自己ベスト更新！　コイン ${c}枚`:`自己ベスト レベル${save.best}<br>こえたらコインがもらえるよ`;btn()}
+function result(){st='end';// 途中から始めたときは、そこから先にのびた分だけ
+ const base=Math.max(save.best,from),g=D.L-base,c=g>0?prize(g):0;if(g>0){save.best=D.L;store();Nya.add(c);jingle([3,7,10,15]);meow(1.1,.4)}
+ $('menu').hidden=false;$('ttl').textContent=`レベル${D.L}まで`;$('ttl').className='s';$('info').innerHTML=g>0?`自己ベスト更新！　コイン ${c}枚`:`自己ベスト レベル${save.best}<br>レベル${base}をこえたらコインがもらえるよ`;btn()}
 // ==== タップ ====
 const cv=$('c');cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(st!=='play')return;const b=cv.getBoundingClientRect(),z=fit(),x=(e.clientX-b.left-z.x)/z.z,y=(e.clientY-b.top-z.y)/z.z;
  // 指は太いので、見えているところの近くなら当たりにする
  let hit=null;const top=(px,py)=>{for(let i=D.all.length;i--;)if(inside(D.all[i],px,py))return D.all[i]};const first=top(x,y);
- if(first?.t)hit=first;else for(const q of[7,13]){for(let i=0;i<12&&!hit;i++){const o=top(x+Math.cos(i*Math.PI/6)*q,y+Math.sin(i*Math.PI/6)*q);if(o?.t)hit=o}if(hit)break}
+ if(first?.t)hit=first;else for(const q of[5,10]){for(let i=0;i<12&&!hit;i++){const o=top(x+Math.cos(i*Math.PI/6)*q,y+Math.sin(i*Math.PI/6)*q);if(o?.t)hit=o}if(hit)break}
  if(hit){D.all.splice(D.all.indexOf(hit),1);fx.push({o:hit,l:.55,m:.55});paint();chips();tone(700,1050,.12,.2);if(hit.k.startsWith('cat'))meow(1+Math.random()*.3,.05,.28);
   if(!D.all.some(o=>o.t)){st='clear';gap=1.05;say('にゃっけ！',1);jingle([7,11,14],.07)}}
  else if(first){time-=MISS;shake=calmUI?0:.25;fx.push({x,y,l:.8,m:.8});tone(200,130,.18,.22,0,'square');$('time').classList.remove('hit');void $('time').offsetWidth;$('time').classList.add('hit');timeUI()}});
